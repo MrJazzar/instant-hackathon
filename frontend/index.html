@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optivia | Clinical intelligence workspace</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="brand-mark"><img src="optivia-logo.png" alt="Optivia" /></div>
+            <p class="brand-subtitle">Clinical evidence intelligence</p>
+            <nav class="main-nav" aria-label="Main navigation">
+                <button class="nav-item active" data-page="ask-page" type="button"><span class="nav-icon">?</span><span>Ask assistant</span></button>
+                <button class="nav-item" data-page="evaluation-page" type="button"><span class="nav-icon">↗</span><span>Evaluation</span></button>
+                <button class="nav-item" data-page="documents-page" type="button"><span class="nav-icon">↑</span><span>Upload documents</span></button>
+                <button class="nav-item" data-page="history-page" type="button"><span class="nav-icon">▤</span><span>History</span></button>
+            </nav>
+            <div class="sidebar-footer"><span class="online-dot"></span><span id="sidebar-health">Checking backend...</span></div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-title"><p class="eyebrow">Clinical intelligence workspace</p><h1 id="page-title">Ask the assistant</h1></div>
+                <div class="session-chip"><span class="online-dot"></span><span>System ready</span></div>
+            </header>
+
+            <section id="ask-page" class="page-view active-page">
+                <div class="page-intro"><p>Search across your clinical guidelines and get answers with traceable evidence.</p><span class="intro-rule"></span></div>
+                <div class="visual-panel"><img src="hero-bg.png" alt="Abstract clinical intelligence dashboard" /><div class="visual-caption"><span>OPTIVIA / 01</span><strong>Make every guideline easier to see.</strong></div></div>
+                <div class="search-section">
+                    <form id="search-form" class="search-form">
+                        <span class="search-symbol">⌕</span>
+                        <input type="text" id="user-input" class="search-input" placeholder="Ask about a guideline, treatment, or finding..." autocomplete="off" required>
+                        <button type="submit" id="send-btn" class="ask-btn">Ask <span>↗</span></button>
+                    </form>
+                    <div class="prompt-row"><span>Try asking:</span><button type="button" class="prompt-chip">What are the risk factors for glaucoma?</button><button type="button" class="prompt-chip">How is glaucoma diagnosed?</button></div>
+                </div>
+
+                <div id="evidence-panel" class="evidence-panel hidden">
+                    <div class="badges-row"><div id="status-badge" class="badge badge-status">Status: Answered</div><div id="quality-badge" class="badge badge-quality">Evidence quality: High</div></div>
+                    <div class="answer-card"><h5 class="section-title">SHORT, EVIDENCE-GROUNDED ANSWER</h5><div id="answer-text" class="answer-text"></div></div>
+                    <details class="evidence-details" open><summary class="section-title summary-title">EVIDENCE (expand)</summary><div class="table-container"><table class="evidence-table"><thead><tr><th>Document</th><th>Section</th><th>Page</th><th>Chunk ID</th><th>Score</th></tr></thead><tbody id="evidence-tbody"></tbody></table></div></details>
+                    <div class="banners-row"><div id="action-banner" class="alert alert-warning hidden"></div><div id="error-banner" class="alert alert-danger hidden"></div></div>
+                </div>
+                <div id="loading-indicator" class="loading-indicator hidden"><div class="spinner"></div> Processing evidence...</div>
+            </section>
+
+            <section id="evaluation-page" class="page-view"><div class="page-intro"><p>Review retrieval quality for the most recent question.</p></div><div class="empty-state" id="evaluation-empty"><span class="empty-icon">↗</span><h2>No evaluation yet</h2><p>Ask a question first to populate these diagnostics.</p><button type="button" class="secondary-btn" data-page-target="ask-page">Ask a question</button></div><div id="evaluation-summary" class="evaluation-summary hidden"><div class="evaluation-hero"><span class="eyebrow">Last retrieval run</span><strong id="evaluation-score">-</strong><span>mean confidence</span></div><div id="evaluation-metrics-page" class="metrics-grid"></div><p class="method-note">Metrics are calculated on the returned chunks. Explicit labels are used when available; otherwise the configured confidence threshold identifies relevant chunks.</p></div></section>
+
+            <section id="documents-page" class="page-view"><div class="page-intro"><p>Build your evidence base with PDFs containing text, tables, images, and charts.</p></div><div class="document-grid"><div class="tool-card"><div class="card-heading"><div><span class="eyebrow">Evidence base</span><h2>Add a guideline</h2></div><span class="card-icon">↑</span></div><p>Gemini will receive relevant page images along with extracted text.</p><input type="file" id="file-upload" accept=".pdf" class="visually-hidden" aria-label="Upload PDF document"><button type="button" id="upload-btn" class="primary-wide">Upload PDF <span>↑</span></button><span id="upload-status" class="upload-status"></span></div><div class="tool-card"><div class="card-heading"><div><span class="eyebrow">System status</span><h2>Backend health</h2></div><span class="status-pulse"></span></div><div id="health-details" class="health-details"><span>Checking service...</span></div></div></div></section>
+            <section id="history-page" class="page-view"><div class="page-intro"><p>Revisit previous sessions or continue the current conversation.</p></div><div class="history-layout"><div class="history-card"><div class="card-heading"><div><span class="eyebrow">Saved sessions</span><h2>Session history</h2></div><button type="button" id="new-session-btn" class="text-btn">New session</button></div><div id="session-list" class="session-list"><p class="muted-text">No saved sessions yet.</p></div></div><div class="history-card"><div class="card-heading"><div><span class="eyebrow" id="current-session-label">Current session</span><h2>Conversation history</h2></div><button type="button" id="clear-history-btn" class="text-btn">Delete session</button></div><div id="history-list" class="history-list"><p class="muted-text">No questions asked yet.</p></div></div></div></section>
+        </main>
+    </div>
+    <script src="app.js?v=20260820-session-history"></script>
+</body>
+</html>

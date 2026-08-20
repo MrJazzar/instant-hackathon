@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Optivia — Clinical Evidence Intelligence</title>
+    <meta name="description" content="AI-powered clinical evidence workspace with RAG-based clinical question answering, document management, and evaluation." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+    <!-- ── Auth Flow ─────────────────────────────────────────────────── -->
+    <div class="auth-wrapper" id="auth-wrapper">
+        <!-- Background Graphic -->
+        <img src="hero-bg.png" class="auth-bg" alt="" />
+        
+        <div class="auth-container">
+            <!-- Splash -->
+            <div class="auth-view auth-view--active" id="view-splash">
+                <div class="auth-header">
+                    <img src="optivia-logo.png" alt="Optivia" class="auth-logo pulse-anim" />
+                    <p class="auth-subtitle">Clinical Evidence Intelligence</p>
+                </div>
+                <div class="auth-actions">
+                    <button class="btn btn--primary" id="btn-to-login">Log In</button>
+                    <button class="btn btn--secondary" id="btn-to-register">Create Account</button>
+                </div>
+            </div>
+
+            <!-- Login -->
+            <div class="auth-view" id="view-login">
+                <div class="auth-header">
+                    <img src="optivia-logo.png" alt="Optivia" class="auth-logo-sm" />
+                    <h2 class="auth-title-sm">Welcome Back</h2>
+                    <p class="auth-subtitle-sm">Enter your credentials to access the workspace</p>
+                </div>
+                <form class="auth-form" id="form-login" onsubmit="event.preventDefault();">
+                    <div class="input-group">
+                        <label>Email Address</label>
+                        <input type="email" placeholder="doctor@clinic.com" required />
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" placeholder="••••••••" required />
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--full" id="btn-do-login">Log In</button>
+                    <button type="button" class="btn btn--link" id="btn-login-to-register">Don't have an account? Register</button>
+                </form>
+            </div>
+
+            <!-- Register -->
+            <div class="auth-view" id="view-register">
+                <div class="auth-header">
+                    <img src="optivia-logo.png" alt="Optivia" class="auth-logo-sm" />
+                    <h2 class="auth-title-sm">Create Account</h2>
+                    <p class="auth-subtitle-sm">Join Optivia Clinical Intelligence</p>
+                </div>
+                <form class="auth-form" id="form-register" onsubmit="event.preventDefault();">
+                    <div class="input-group">
+                        <label>Full Name</label>
+                        <input type="text" placeholder="Dr. Jane Doe" required />
+                    </div>
+                    <div class="input-group">
+                        <label>Email Address</label>
+                        <input type="email" placeholder="doctor@clinic.com" required />
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" placeholder="••••••••" required />
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--full" id="btn-do-register">Register</button>
+                    <button type="button" class="btn btn--link" id="btn-register-to-login">Already have an account? Log In</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Main App (Hidden Initially) ───────────────────────────────── -->
+    <div class="app-wrapper" id="app-wrapper" style="display: none;">
+    <!-- ── Sidebar: Chat History ─────────────────────────────────────── -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar__header">
+            <div class="sidebar__brand">
+                <div class="sidebar__logo">
+                    <img src="optivia-logo.png" alt="Optivia" height="44" />
+                </div>
+            </div>
+            <div class="sidebar__header-actions">
+                <button class="sidebar__new-chat" id="new-chat-btn" title="New conversation">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <button class="sidebar__close" id="sidebar-close-btn" title="Close sidebar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="sidebar__search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="sidebar__search-input" id="history-search" placeholder="Search conversations..." />
+        </div>
+
+        <div class="sidebar__history" id="history-list">
+            <!-- Chat history items will be rendered here -->
+        </div>
+
+        <div class="sidebar__footer">
+            <div class="sidebar__nav-btns">
+                <button class="sidebar__nav-btn sidebar__nav-btn--active" data-view="chat" id="nav-chat">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Chat
+                </button>
+                <button class="sidebar__nav-btn" data-view="upload" id="nav-upload">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Upload
+                </button>
+                <button class="sidebar__nav-btn" data-view="evaluate" id="nav-evaluate">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    Evaluate
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ── Mobile Header ─────────────────────────────────────────────── -->
+    <header class="mobile-header" id="mobile-header">
+        <button class="mobile-header__menu" id="menu-toggle">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="mobile-header__brand">
+            <img src="optivia-logo.png" alt="Optivia" height="36" style="border-radius:6px" />
+        </div>
+        <div class="mobile-header__status">
+            <div class="status-dot" id="mobile-status-dot"></div>
+        </div>
+    </header>
+
+    <!-- ── Overlay for mobile sidebar ────────────────────────────────── -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- ── Main Content Area ─────────────────────────────────────────── -->
+    <main class="main-area" id="main-area">
+
+        <!-- ══ Chat View ═══════════════════════════════════════════════ -->
+        <section class="view view--active" id="view-chat">
+            <!-- Top bar -->
+            <div class="view__topbar view__topbar--centered">
+                <div class="view__topbar-left">
+                    <button class="topbar__sidebar-toggle" id="sidebar-toggle-btn" title="Toggle sidebar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                </div>
+                
+                <div class="topbar__brand-center">
+                    <div class="topbar__logo-wrapper">
+                        <img src="optivia-logo.png" alt="Optivia" height="56" />
+                    </div>
+                    <div class="topbar__info">
+                        <p class="topbar__subtitle">Clinical evidence intelligence</p>
+                    </div>
+                </div>
+
+                <div class="topbar__status-pill">
+                    <div class="status-dot" id="status-dot"></div>
+                    <span class="status-text" id="status-text">Checking...</span>
+                </div>
+            </div>
+
+            <!-- Chat area -->
+            <div class="chat-area" id="chat-area">
+                <!-- Welcome card -->
+                <div class="welcome-section" id="welcome-section">
+                    <div class="welcome-card-new">
+                        <h2>Ask about your guidelines</h2>
+                        <p>Every answer comes back with the closest traceable passage — document, page, and relevance score included.</p>
+                    </div>
+
+                    <div class="suggestion-chips" id="suggestion-chips">
+                        <button class="suggestion-chip" data-q="What are the recommended IOP targets for glaucoma patients?">
+                            What are the recommended IOP targets for glaucoma patients?
+                        </button>
+                        <button class="suggestion-chip" data-q="What does the guideline say about combination therapy?">
+                            What does the guideline say about combination therapy?
+                        </button>
+                        <button class="suggestion-chip" data-q="How often should patients be reassessed after treatment begins?">
+                            How often should patients be reassessed after treatment begins?
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat messages -->
+                <div class="chat-messages" id="chat-messages"></div>
+            </div>
+
+            <!-- Input area -->
+            <div class="chat-input-area">
+                <div class="chat-input-wrapper" id="chat-input-wrapper">
+                    <textarea
+                        id="chat-input"
+                        class="chat-input"
+                        placeholder="Ask about the clinical guideline..."
+                        rows="1"
+                    ></textarea>
+                    <button class="send-btn send-btn--round" id="send-btn" disabled title="Send message">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                    </button>
+                </div>
+                <p class="chat-disclaimer">Optivia displays traceable passages from the loaded guidelines. It does not replace professional medical advice.</p>
+            </div>
+        </section>
+
+        <!-- ══ Upload View ═══════════════════════════════════════════════ -->
+        <section class="view" id="view-upload">
+            <div class="view__topbar">
+                <div class="view__topbar-left">
+                    <div class="topbar__icon topbar__icon--upload">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    </div>
+                    <div class="topbar__info">
+                        <h2 class="topbar__title">Document Management</h2>
+                        <p class="topbar__subtitle">Upload & index clinical guidelines</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="upload-content">
+                <div class="upload-card">
+                    <!-- Drop zone -->
+                    <div class="dropzone" id="dropzone">
+                        <div class="dropzone__icon">
+                            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                        </div>
+                        <p class="dropzone__text">Drag & drop PDF files here</p>
+                        <p class="dropzone__subtext">or click to browse • Max 50 MB</p>
+                        <input type="file" id="file-input" accept=".pdf" multiple hidden />
+                    </div>
+
+                    <!-- Upload progress -->
+                    <div class="upload-progress" id="upload-progress" hidden>
+                        <div class="upload-progress__bar">
+                            <div class="upload-progress__fill" id="upload-fill"></div>
+                        </div>
+                        <p class="upload-progress__text" id="upload-text">Uploading...</p>
+                    </div>
+
+                    <!-- Index button -->
+                    <div class="upload-actions">
+                        <button class="btn btn--primary btn--lg" id="ingest-btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                            Build Index
+                        </button>
+                    </div>
+
+                    <!-- Current PDFs -->
+                    <div class="pdf-list" id="pdf-list">
+                        <h3>Indexed Documents</h3>
+                        <div class="pdf-list__items" id="pdf-list-items">
+                            <p class="pdf-list__empty">No documents loaded yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══ Evaluate View ═════════════════════════════════════════════ -->
+        <section class="view" id="view-evaluate">
+            <div class="view__topbar">
+                <div class="view__topbar-left">
+                    <div class="topbar__icon topbar__icon--eval">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <div class="topbar__info">
+                        <h2 class="topbar__title">Pipeline Evaluation</h2>
+                        <p class="topbar__subtitle">Run gold-standard evaluation suite</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="eval-content">
+                <div class="eval-card">
+                    <div class="eval-actions">
+                        <button class="btn btn--primary btn--lg" id="eval-btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                            Run Full Evaluation
+                        </button>
+                    </div>
+
+                    <!-- Summary cards -->
+                    <div class="eval-summary" id="eval-summary" hidden>
+                        <div class="metric-card">
+                            <div class="metric-card__value" id="metric-hit-rate">—</div>
+                            <div class="metric-card__label">Retrieval Hit Rate</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-card__value" id="metric-mrr">—</div>
+                            <div class="metric-card__label">Mean MRR</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-card__value" id="metric-sim">—</div>
+                            <div class="metric-card__label">Semantic Similarity</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-card__value" id="metric-completeness">—</div>
+                            <div class="metric-card__label">Answer Completeness</div>
+                        </div>
+                    </div>
+
+                    <!-- Results table -->
+                    <div class="eval-table-wrapper" id="eval-table-wrapper" hidden>
+                        <table class="eval-table" id="eval-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Hit</th>
+                                    <th>MRR</th>
+                                    <th>Similarity</th>
+                                    <th>Completeness</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eval-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

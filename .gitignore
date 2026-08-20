@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+backend/data/*.pdf
+!backend/data/.gitkeep
+chroma_db/
+backend/data/.chroma/
+backend/data/.page_images/
+backend/data/.documents_cache.json
+backend/data/sessions.db
+*.pptx
