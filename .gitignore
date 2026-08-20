@@ -11,3 +11,8 @@ backend/data/.page_images/
 backend/data/.documents_cache.json
 backend/data/sessions.db
 *.pptx
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
